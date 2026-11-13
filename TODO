@@ -1,16 +1,16 @@
 # New signup
 
-For first minute, we show "join lottery (ends at 19:01)". 
+Structure: 
+- add `lottery_ticket` to all attendees of all events
 
-Assign a lottery ticket to every attendee who joins in lottery period
-Add `lottery_drawn = False` on events
-
-If lottery drawn is false:
-    If < signup + 1 min, do nothing, display the event as "waiting for lottery / join lottery"
-        - Don't allow payment in this window!
-    If >= signup + 1 min, do the draw once with a big lock (setting is_waiting_list as appropriate)
-else:
-    Work as normal
+state is:
+1. prior to lottery period start (i.e. pre sign up) => works as normal
+2. in lottery period => 
+  - show "join lottery" on event, and don't show attendees
+  - recompute waiting list positions on each attendee
+  - skip payment redirection
+3. post lottery period =>
+  - display final state
 
 # New membership
 

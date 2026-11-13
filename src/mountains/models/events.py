@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import enum
+import random
 import sqlite3
 import zoneinfo
 from pathlib import Path
@@ -92,6 +93,26 @@ class Event:
             return self.signup_open_dt < datetime.datetime.now(
                 tz=zoneinfo.ZoneInfo("Europe/London")
             ).replace(tzinfo=None)
+
+    def in_lottery_draw(self, dt_gmt_naive: datetime.datetime | None = None) -> bool:
+        """
+        Returns True if we are in the first minute of an event opening.
+
+        :param dt_gmt_naive: a naive datetime in Europe/London zone
+        """
+        if self.signup_open_dt is None:
+            return False
+        else:
+            # This is in GMT time
+            if dt_gmt_naive is None:
+                dt_gmt_naive = datetime.datetime.now(
+                    tz=zoneinfo.ZoneInfo("Europe/London")
+                ).replace(tzinfo=None)
+            return (
+                self.signup_open_dt
+                < dt_gmt_naive
+                < (self.signup_open_dt + datetime.timedelta(minutes=1))
+            )
 
     def popups_for(self, user: User) -> list[str]:
         popups = []
@@ -239,6 +260,17 @@ class Attendee:
     joined_at_utc: datetime.datetime = Factory(now_utc)
     is_waiting_list: bool = False
     is_trip_paid: bool = False
+    lottery_draw: int = Factory(lambda: random.randint(0, 100_000))
+
+    def joined_at_gmt(self) -> datetime.datetime:
+        """
+        Returns joined_at time as naive GMT
+        """
+        return (
+            self.joined_at_utc.replace(tzinfo=zoneinfo.ZoneInfo("UTC"))
+            .astimezone(zoneinfo.ZoneInfo("Europe/London"))
+            .replace(tzinfo=None)
+        )
 
 
 def events_repo(conn: sqlite3.Connection) -> Repository[Event]:
@@ -279,6 +311,7 @@ def attendees_repo(conn: sqlite3.Connection) -> Repository[Attendee]:
             "joined_at_utc DATETIME NOT NULL",
             "is_waiting_list BOOLEAN NOT NULL DEFAULT false",
             "is_trip_paid BOOLEAN NOT NULL DEFAULT false",
+            "lottery_draw INTEGER NOT NULL DEFAULT 0",
             "PRIMARY KEY(user_id, event_id)",
             "FOREIGN KEY(user_id) REFERENCES users(id)",
             "FOREIGN KEY(event_id) REFERENCES events(id)",

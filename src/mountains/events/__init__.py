@@ -485,7 +485,11 @@ def attendee(event_id: int, user_id: int):
                 # TODO: Message
                 return redirect(url_for(".events", event_id=event.id))
 
-            if user.id == current_user.id and event.needs_payment_from(attendee):
+            if (
+                user.id == current_user.id
+                and event.needs_payment_from(attendee)
+                and not event.in_lottery_draw()
+            ):
                 # They need to pay - redirect straightaway
                 return redirect(
                     url_for(".pay_event", event_id=event.id, notify_signup=True)
@@ -817,10 +821,48 @@ def _add_user_to_event(event: Event, user_id: int) -> None | Attendee:
 
             # Now log the event
             if current_user.id == user_id:
-                if attendee.is_waiting_list:
-                    action = "joined waiting list for"
+                if (
+                    event.signup_open_dt is not None
+                    and event.max_attendees is not None
+                    and event.in_lottery_draw()
+                ):
+                    # This attendee was in the lottery, so we might need to resort attendees
+                    new_attendees = attendees_db.list_where(event_id=event.id)
+
+                    # Sort by
+                    # - prior to start of signup, by time
+                    # - in lottery period, by ticket
+                    prior_to_start = sorted(
+                        [
+                            a
+                            for a in new_attendees
+                            if a.joined_at_gmt() < event.signup_open_dt
+                        ],
+                        key=lambda a: a.joined_at_utc,
+                    )
+
+                    post_start = sorted(
+                        [
+                            a
+                            for a in new_attendees
+                            if a.joined_at_gmt() >= event.signup_open_dt
+                        ],
+                        key=lambda a: a.lottery_draw,
+                        reverse=True,  # highest draw wins
+                    )
+                    new_attendees = prior_to_start + post_start
+                    for i, att in enumerate(new_attendees):
+                        attendees_db.update(
+                            _where={"user_id": att.user_id, "event_id": att.event_id},
+                            is_waiting_list=i >= event.max_attendees,
+                        )
+
+                    action = f"joined lottery (drew: {attendee.lottery_draw}) for"
                 else:
-                    action = "joined"
+                    if attendee.is_waiting_list:
+                        action = "joined waiting list for"
+                    else:
+                        action = "joined"
             else:
                 if attendee.is_waiting_list:
                     action = (

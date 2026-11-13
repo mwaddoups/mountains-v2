@@ -3,9 +3,19 @@
 {% set all_evt_attendees = attendees | sort(attribute='joined_at_utc') %}
 {% set evt_attendees = all_evt_attendees | selectattr('is_waiting_list', 'equalto', False) | list %}
 {% set wait_attendees = all_evt_attendees | selectattr('is_waiting_list', 'equalto', True) | list %}
-{{ attendee_list(evt_attendees, event, members, is_waiting_list=False) }}
-{% if (wait_attendees | length) > 0 %}
-  {{ attendee_list(wait_attendees, event, members, is_waiting_list=True) }}
+{% set in_lottery = event.in_lottery_draw() %}
+{% if in_lottery %}
+  <details class="attendees">
+    <summary>
+      <span>Randomising first minute... ({{ all_evt_attendees | length }} joined so far...)</span>
+    </summary>
+    <small>Wait for randomisation to finish and then refresh...</small>
+  </details>
+{% else %}
+  {{ attendee_list(evt_attendees, event, members, is_waiting_list=False) }}
+  {% if (wait_attendees | length) > 0 %}
+    {{ attendee_list(wait_attendees, event, members, is_waiting_list=True) }}
+  {% endif %}
 {% endif %}
 {% set current_attendee = attendees | selectattr('user_id', 'equalto', g.current_user.id) | first %}
 {% if event.is_upcoming() %}
@@ -39,7 +49,9 @@
       {% elif event.is_draft %}
         <input type="button" disabled value="Signup disabled - event is draft!" />
       {% else %}
-        {% if event.is_full(attendees) %}
+        {% if in_lottery %}
+          <input type="submit" value="Join first-minute draw" />
+        {% elif event.is_full(attendees) %}
           <input type="submit" value="Join Waiting List" />
         {% else %}
           <input type="submit" value="Attend" />
