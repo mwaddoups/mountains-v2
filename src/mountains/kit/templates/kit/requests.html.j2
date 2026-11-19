@@ -94,7 +94,7 @@
     <span class="kit-request-header">Kit</span>
     <span class="kit-request-header">Start Date</span>
     <span class="kit-request-header">Return Date</span>
-    {% for request in kit_requests | sort(attribute="request_created_dt", reverse=True) %}
+    {% for request in kit_requests | sort(attribute="pickup_dt") %}
       {% if request.is_approved %}
         {% if request.is_overdue() %}
           {{ request_card(request, user_map[request.user_id], kit_item_map.get(request.kit_id) , "Overdue", "color-red") }}

@@ -20,3 +20,17 @@ ii. Current membership => member
 iii. No membership, trial expired (or more than 4 events) => lapsed member
 iv. No membership, trial valid => trial member
 v. No membership, no trial start => non-member
+
+Left to do
+
+- Migrate account created date => trial start date
+- Ensure nonmembers cannot access / see Discord (lapsed members too?)
+- Add the form and decide how this works (email secretary, to begin with?)
+- Add a way to set someones trial date start on their profile
+
+
+Thoughts from meeting
+- Set trial start date to created date
+- Trial Member role on discord
+- Go to hello@clydemc.org, but all can see it.
+- Public / private form, private form is same as in drive => email
