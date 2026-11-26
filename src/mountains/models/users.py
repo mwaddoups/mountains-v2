@@ -146,14 +146,11 @@ class User:
             return MemberCategory.LAPSED
         else:
             # Never been a member
-            # TODO: Here, we use created date as a proxy for trial start date
-            #   When rolling out the membership change, this should actually use self.trial_start_date
-            trial_start_date = self.created_on_utc.date()
-            if trial_start_date is None:
+            if self.trial_start_date is None:
                 # Never joined
                 return MemberCategory.NONMEMBER
             else:
-                if _today_date() >= trial_start_date + datetime.timedelta(days=90):
+                if _today_date() >= self.trial_start_date + datetime.timedelta(days=90):
                     # Trial expired
                     return MemberCategory.LAPSED
                 elif self.finished_trial:
@@ -191,6 +188,8 @@ class User:
             first_name=first_name,
             last_name=last_name,
             about=about,
+            # TODO: REMOVE THIS WHEN FULLY READY WITH MEMBERSHIP CHANGE
+            trial_start_date=datetime.date.today(),
         )
 
 

@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 _MEMBER_ROLE_ID = "974275340874678283"
+_TRIAL_MEMBER_ROLE_ID = "1575573745475788921"
 
 
 @define
@@ -55,6 +56,9 @@ class DiscordMember:
     @property
     def is_member(self):
         return _MEMBER_ROLE_ID in self.roles
+
+    def is_trial_member(self) -> bool:
+        return _TRIAL_MEMBER_ROLE_ID in self.roles
 
 
 @define
@@ -120,4 +124,28 @@ class DiscordAPI:
         else:
             print(
                 f"DEBUG: Not actually posting to Discord, would remove member from user_id {user_id}!"
+            )
+
+    def set_trial_member_role(self, user_id: str):
+        if not self.debug:
+            res = requests.put(
+                f"https://discord.com/api/v10/guilds/{self.GUILD_ID}/members/{user_id}/roles/{_TRIAL_MEMBER_ROLE_ID}",
+                headers=self._api_headers(),
+            )
+            logger.debug("Set trial member role with response %r", res.content)
+        else:
+            print(
+                f"DEBUG: Not actually posting to Discord, would set user_id {user_id} to trial member!"
+            )
+
+    def remove_trial_member_role(self, user_id: str):
+        if not self.debug:
+            res = requests.delete(
+                f"https://discord.com/api/v10/guilds/{self.GUILD_ID}/members/{user_id}/roles/{_TRIAL_MEMBER_ROLE_ID}",
+                headers=self._api_headers(),
+            )
+            logger.debug("Removed trial member role with response %r", res.content)
+        else:
+            print(
+                f"DEBUG: Not actually posting to Discord, would remove trial member from user_id {user_id}!"
             )

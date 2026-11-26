@@ -16,6 +16,7 @@ from werkzeug.security import generate_password_hash
 
 from mountains.context import current_user, db_conn
 from mountains.discord import DiscordAPI
+from mountains.models.activity import Activity, activity_repo
 from mountains.models.events import attendees_repo, events_repo
 from mountains.models.users import (
     CommitteeRole,
@@ -79,6 +80,23 @@ def member(slug: str):
                         users_repo(conn).update(id=user.id, membership_expiry=None)
                         if user.discord_id is not None:
                             discord.remove_member_role(user.discord_id)
+            elif "trial_membership" in request.form:
+                discord = DiscordAPI.from_app(current_app)
+                if user.trial_start_date is None:
+                    # We are starting a trial
+                    trial_start_date = datetime.date.today()
+                    users_repo(conn).update(
+                        id=user.id, trial_start_date=trial_start_date
+                    )
+                    if user.discord_id is not None:
+                        discord.set_trial_member_role(user.discord_id)
+                    activity_repo(conn).insert(
+                        Activity(
+                            user_id=current_user.id,
+                            event_id=None,
+                            action=f"started trial for {user.full_name}.",
+                        )
+                    )
             elif (
                 is_coordinator := request.form.get(
                     "is_coordinator", type=str_to_bool, default=None

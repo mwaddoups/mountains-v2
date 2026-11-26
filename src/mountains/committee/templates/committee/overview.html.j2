@@ -19,12 +19,14 @@
     <ol>
       {% for act in activities[:num_activities] %}
         {% set user = user_map[act.user_id] %}
-        {% set event = event_map[act.event_id] %}
         <li>
           <span>{{ act.dt.strftime("%d %b %H:%M") }}</span>
           <b>{{ user.full_name }}</b>
           {{ act.action }}
-          <a href="{{ url_for('platform.events.event', id=event.id) }}">{{ event.title }} ({{ event.event_dt.strftime("%b %d") }})</a>
+          {% if act.event_id %}
+            {% set event = event_map[act.event_id] %}
+            <a href="{{ url_for('platform.events.event', id=event.id) }}">{{ event.title }} ({{ event.event_dt.strftime("%b %d") }})</a>
+          {% endif %}
         </li>
       {% endfor %}
     </ol>

@@ -26,6 +26,10 @@
                 <input type="submit" value="Remove Member" />
               </form>
               <form method="post">
+                <input type="hidden" name="trial_membership" value="" />
+                <input type="submit" value="Start Member Trial" />
+              </form>
+              <form method="post">
                 <input type="hidden"
                        name="is_coordinator"
                        value="{{ not user.is_coordinator }}" />
@@ -52,6 +56,7 @@
               {% if user.membership_expiry %}
                 <mark>Member until: {{ user.membership_expiry.strftime("%Y-%m-%d") }}</mark>
               {% endif %}
+              <mark>Trial start date: {{ user.trial_start_date }}</mark>
               <mark>Last login: {{ user.last_login_utc }}</mark>
             </article>
           </details>
@@ -77,7 +82,7 @@
           {% if user.member_category().name == "MEMBER" %}
             {{ badge("member") }}
           {% elif user.member_category().name == "TRIAL" %}
-            {{ badge("trial") }}
+            {{ badge("trial", ' (' + user.trial_start_date.strftime('%b %-d, %Y') + ') ' ) }}
           {% elif user.member_category().name == "LAPSED" %}
             {{ badge("lapsed") }}
           {% elif user.member_category().name == "NONMEMBER" %}
