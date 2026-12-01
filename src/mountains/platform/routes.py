@@ -1,5 +1,6 @@
 import datetime
 import logging
+from pathlib import Path
 
 from flask import (
     Blueprint,
@@ -14,11 +15,11 @@ from flask import (
 )
 
 from mountains import albums, committee, events, kit, members
-from mountains.context import current_user, db_conn
+from mountains.context import current_user, db_conn, send_mail
 from mountains.errors import MountainException
 from mountains.models.pages import latest_content
 from mountains.models.tokens import tokens_repo
-from mountains.models.users import users_repo
+from mountains.models.users import upload_profile, users_repo
 from mountains.payments import MembershipPaymentMetadata, StripeAPI
 
 logger = logging.getLogger(__name__)
@@ -155,16 +156,71 @@ def routes(blueprint: Blueprint):
                 days=30
             )
 
+            trial_application = (
+                current_user.member_category() == events.MemberCategory.NONMEMBER
+            )
+
             return render_template(
                 "platform/joinclub.html.j2",
                 join_page=page,
                 join_success="success" in request.args,
                 join_cancel="cancel" in request.args,
                 error=request.args.get("error", None),
+                trial_submitted=request.args.get("trial_submit", None),
                 membership_expiry=active_expiry,
                 membership_prices=membership_prices,
                 closed_for_renewals=closed_for_renewals,
+                trial_application=trial_application,
             )
+
+    @blueprint.route("/join/trial-application", methods=["POST"])
+    def trial_application():
+        form = request.form
+
+        # First, update their public profile
+        with db_conn(locked=True) as conn:
+            users_repo(conn).update(
+                id=current_user.id,
+                about=form["about"],
+                in_case_emergency=form["in_case_emergency"],
+                mobile=form["mobile"],
+            )
+            if "profile_picture" in request.files:
+                pic = request.files["profile_picture"]
+                if pic.filename:
+                    profile_url = upload_profile(
+                        file=request.files["profile_picture"],
+                        static_dir=Path(current_app.config["STATIC_FOLDER"]),
+                        user=current_user,
+                    )
+                    users_repo(conn).update(
+                        id=current_user.id, profile_picture_url=profile_url
+                    )
+
+        # Then, build the private email
+        send_mail(
+            to=["hello@clydemc.org", current_user.email],
+            subject=f"Trial Application Submitted ({current_user.full_name})!",
+            msg_markdown="\n\n".join([
+                "# New Trial Application",
+                f"Application submitted for [{current_user.full_name}]({url_for('platform.members.member', slug=current_user.slug, _external=True)})",
+                "Please see the new members details below.",
+                "## Activities",
+                "\n".join(
+                    " - " + k[4:].replace("_", " ").capitalize()
+                    for k in form
+                    if k.startswith("exp_")
+                ),
+                "## Mountaineering Background",
+                form["priv_background"],
+                "## What are you hoping to get out of the club?",
+                form["priv_club_hopes"],
+                "## Anything else?",
+                form["priv_anything_else"],
+            ]),
+        )
+
+        return redirect(url_for(".join", trial_submit="1"))
 
     blueprint.register_blueprint(members.blueprint, url_prefix="/members")
     blueprint.register_blueprint(committee.blueprint, url_prefix="/committee")

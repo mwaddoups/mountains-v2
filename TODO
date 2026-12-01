@@ -23,10 +23,12 @@ v. No membership, no trial start => non-member
 
 Left to do
 
-- Migrate account created date => trial start date
-- Ensure nonmembers cannot access / see Discord (lapsed members too?)
-- Add the form and decide how this works (email secretary, to begin with?)
-- Add a way to set someones trial date start on their profile
+- Migrate account created date => trial start date - DONE 2026-11-26
+- Add a way to set someones trial date start on their profile - DONE 2026-11-26
+- Give existing trial members trial role on discord
+- Rework registration form
+- Write application form and test
+- Check that non-members see something different from lapsed members when shown a popup.
 
 
 Thoughts from meeting

@@ -398,6 +398,10 @@
         grid-column: 1;
       }
 
+      > small:has(+ textarea) {
+        grid-column: span 2;
+      }
+
       > input,
       output {
         grid-column: 2;

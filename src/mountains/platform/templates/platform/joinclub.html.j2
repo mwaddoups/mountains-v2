@@ -7,6 +7,12 @@
         If it hasn't taken affect in the next few hours, or with any other questions, contact the treasurer at treasurer@clydemc.org.
       </p>
     </section>
+  {% elif trial_submitted %}
+    <section role="status">
+      <p>
+        Thanks you for your application. You should expect to hear from committee in the next few days, depending on availability.
+      </p>
+    </section>
   {% elif join_cancel %}
     <p role="alert">
       Your membership purchase was cancelled. If this was intentional, you can submit the form again to make payment and join when you like.
@@ -21,6 +27,16 @@
   <section>
     {{ join_page | markdown | safe }}
   </section>
+  {% if g.current_user.discord_id is none %}
+    <section>
+      <h2>Discord Information Needed!</h2>
+      <p role="alert">
+        Your account doesn't have a Discord username associated with it yet! You need to join Discord in order to join the club.
+      </p>
+      <a class="button"
+         href="{{ url_for('platform.members.member_discord', slug=g.current_user.slug) }}">Set Discord Username</a>
+    </section>
+  {% endif %}
   {% if closed_for_renewals %}
     <section>
       <h2>Membership Closed</h2>
@@ -28,10 +44,10 @@
         Membership is currently closed for March whilst we prepare for renewals - it will reopen when we are ready for renewals. Keep an eye on the discord for an announcement!
       </p>
     </section>
-  {% else %}
+  {% elif not g.current_user.discord_id is none %}
     <section>
       <h2>Become a Member (Expiring {{ membership_expiry.strftime("%b %-d, %Y") }})</h2>
-      {% if g.current_user.discord_id %}
+      {% if not trial_application %}
         <form method="post">
           <label>
             Date of Birth
@@ -92,11 +108,135 @@
           <input type="submit" value="Proceed to Payment">
         </form>
       {% else %}
-        <p>
-          Your account doesn't have a Discord username associated with it yet! You need to join Discord in order to join the club.
+        <p role="status">
+          You will be able to join the club once you complete a trial member application below and this is approved.
         </p>
-        <a class="button"
-           href="{{ url_for('platform.members.member_discord', slug=g.current_user.slug) }}">Set Discord Username</a>
+        <h3>Trial Member Application</h3>
+        <p>
+          In order to help with integration into the club as a new member, we ask all prospective members to provide some additional
+          information below before attending events.
+        </p>
+        <p>
+          We both want to make sure that your public profile is filled out, and to create an opportunity to ask any initial questions about the club.
+        </p>
+        <p>
+          The public part of the form below will be visible to everyone, and aids our volunteers. The private part of the form will be sent to our committee for review. They will always approve applications if wanted,
+          but if we think we may not be a good fit or offer what you're hoping for we will usually discuss with you first.
+        </p>
+        <form method="post"
+              enctype="multipart/form-data"
+              action="{{ url_for('.trial_application') }}">
+          <h4>Public Profile</h4>
+          <p>We ask that everyone fills in these parts of their profile before joining - you may have done this already.</p>
+          {% if g.current_user.profile_picture is none %}
+            <label>
+              Profile Picture
+              <small>A good photo of you makes it easier to spot you at events</small>
+              <input type="file" name="profile_picture" accept="image/*" required />
+            </label>
+          {% else %}
+            <label>
+              Profile Picture
+              <input type="file" name="profile_picture" accept="image/*" />
+              {{ profile_picture(g.current_user, '128') }}
+            </label>
+          {% endif %}
+          <label>
+            About You
+            <small>This will be visible on your profile on the club site. It's great to have a bit about your background and experience (that you're willing to share publicly) to aid our volunteers, and help other members get to know you.</small>
+            <textarea name='about'
+                      required
+                      placeholder="Write a bit about yourself and your experience...">{{ g.current_user.about }}</textarea>
+          </label>
+          <label>
+            Mobile Number
+            <small>(Shared with event organisers)</small>
+            <input type="text" name="mobile" value="{{ g.current_user.mobile }}" />
+          </label>
+          <label>
+            Emergency Contact
+            <small>(Shared with event organisers)</small>
+            <input type="text"
+                   name="in_case_emergency"
+                   value="{{ g.current_user.in_case_emergency }}" />
+          </label>
+          <h4>Trial Member Application (Visible to committee only)</h4>
+          <p>
+            Here, we ask just a few more questions about what you're hoping to get out of the club and what your experience is.
+            We're not expecting you to be an expert in anything - more just interested in what has brought you here.
+          </p>
+          <label>
+            Which of the following have you done before?
+            <fieldset style="display: grid; margin-left: 2em;">
+              <label>
+                Hillwalking
+                <input type="checkbox" name="exp_hillwalking">
+              </label>
+              <label>
+                Winter Hillwalking
+                <input type="checkbox" name="exp_winter_hillwalking">
+              </label>
+              <label>
+                Scrambling
+                <input type="checkbox" name="exp_scrambling">
+              </label>
+              <label>
+                Trail Running
+                <input type="checkbox" name="exp_trail_running">
+              </label>
+              <label>
+                Alpine Mountaineering (e.g. glacier travel)
+                <input type="checkbox" name="exp_alpine">
+              </label>
+              <label>
+                Indoor Bouldering
+                <input type="checkbox" name="exp_indoor_bouldering">
+              </label>
+              <label>
+                Outdoor Bouldering
+                <input type="checkbox" name="exp_outdoor_bouldering">
+              </label>
+              <label>
+                Indoor Roped Climbing
+                <input type="checkbox" name="exp_indoor_climbing">
+              </label>
+              <label>
+                Sport Climbing
+                <input type="checkbox" name="exp_sport_climbing">
+              </label>
+              <label>
+                Trad Climbing
+                <input type="checkbox" name="exp_trad_climbing">
+              </label>
+              <label>
+                Winter Climbing
+                <input type="checkbox" name="exp_winter_climbing">
+              </label>
+            </fieldset>
+          </label>
+          <label>
+            Briefly describe your mountaineering background
+            <small>This can be broad, or you can give an example of one or two experiences you've particularly enjoyed.</small>
+            <textarea name='priv_background' required></textarea>
+          </label>
+          <label>
+            What are you hoping to get out of the club?
+            <small>For example: meeting people, building your skills, more challenging routes.</small>
+            <textarea name='priv_club_hopes' required></textarea>
+          </label>
+          <label>
+            Is there anything else you would like to tell us about?
+            <textarea name='priv_anything_else'></textarea>
+          </label>
+          <label>
+            <span>I agree to follow the <a href="https://drive.google.com/file/d/1SZBMa6yRvDpmk1u4cnRTcrVG7r9ly-Wz/view?usp=sharing"
+    target="_blank"
+    rel="noreferrer">Club Code of Conduct.</a></span>
+            <input type="checkbox" required />
+          </label>
+          <input type="submit"
+                 value="Update Profile & Submit Trial Member Application to Committee">
+        </form>
       {% endif %}
     </section>
   {% endif %}
