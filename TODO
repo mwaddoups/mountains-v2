@@ -26,9 +26,9 @@ Left to do
 - Migrate account created date => trial start date - DONE 2026-11-26
 - Add a way to set someones trial date start on their profile - DONE 2026-11-26
 - Give existing trial members trial role on discord
-- Rework registration form
-- Write application form and test
-- Check that non-members see something different from lapsed members when shown a popup.
+- Rework registration form - DONE
+- Write application form and test - DONE
+- Check that non-members see something different from lapsed members when shown a popup. - DONE
 
 
 Thoughts from meeting

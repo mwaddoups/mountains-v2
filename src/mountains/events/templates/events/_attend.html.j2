@@ -16,6 +16,9 @@
     {% elif 'trial' in popups %}
       {{ popups['trial'] | markdown | safe }}
       <a href="{{ url_for('platform.join') }}" class="button">Joining Information</a>
+    {% elif 'nonmember' in popups %}
+      {{ popups['nonmember'] | markdown | safe }}
+      <a href="{{ url_for('platform.join') }}" class="button">Joining Information</a>
     {% else %}
       {% if "ice" in popups %}
         {{ popups['ice'] | markdown | safe }}

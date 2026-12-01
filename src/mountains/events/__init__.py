@@ -403,11 +403,11 @@ def attend_event(event_id: int):
         "ice": "ice-popup",
         "statement": "participation-statement",
         "trial": "trial-popup",
+        "nonmember": "nonmember-popup",
     }
 
     with db_conn() as conn:
         event = events_repo(conn).get_or_404(id=event_id)
-        popup_names = event.popups_for(current_user)
 
         # .finished_trial is set dynamically, once, and this is the place.
         # So we need to check it for all users that try and attend something
@@ -431,12 +431,15 @@ def attend_event(event_id: int):
                 users_repo(conn).update(id=current_user.id, finished_trial=True)
 
         new_current_user = users_repo(conn).get_or_404(id=current_user.id)
-        print(new_current_user.member_category())
-        if new_current_user.member_category() not in (
-            MemberCategory.MEMBER,
-            MemberCategory.TRIAL,
-        ):
-            popup_names = ["trial"]
+        match new_current_user.member_category():
+            case MemberCategory.LAPSED:
+                # Lapsed members get the end-of-trial popup
+                popup_names = ["trial"]
+            case MemberCategory.NONMEMBER:
+                popup_names = ["nonmember"]
+            case MemberCategory.MEMBER | MemberCategory.TRIAL:
+                # We use the classic popups here
+                popup_names = event.popups_for(current_user)
 
         popups = {name: latest_content(conn, pages[name]) for name in popup_names}
 
