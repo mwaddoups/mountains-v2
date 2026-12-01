@@ -15,45 +15,55 @@
   <section>
     <h1>New to the club?</h1>
     <div class="steps">
+      <a class="step"
+         href="{{ url_for('.members.member', slug=g.current_user.slug) }}">
+        <article>
+          <span class="step-title">
+            <h2>Step 1</h2>
+            {{ bi_person_square() }}
+          </span>
+          <p>Complete your profile</p>
+          <small>This helps the rest of the club get to know you!</small>
+        </article>
+      </a>
+      <a class="step color-trial" href="{{ url_for('.join') }}">
+        <article>
+          <span class="step-title">
+            <h2>Step 2</h2>
+            {{ bi_pencil_square() }}
+          </span>
+          <p>Start trial membership</p>
+          <small>Let us know your experience and aims...</small>
+        </article>
+      </a>
       <a class="step color-discord"
          target="_blank"
          rel="noreferrer"
          href="https://discord.gg/98K3CafRxk">
         <article>
           <span class="step-title">
-            <h2>Step 1</h2>
+            <h2>Step 3</h2>
             {{ bi_discord() }}
           </span>
           <p>Join our Discord server</p>
           <small>We use it for everything!</small>
         </article>
       </a>
-      <a class="step"
-         href="{{ url_for('.members.member', slug=g.current_user.slug) }}">
-        <article>
-          <span class="step-title">
-            <h2>Step 2</h2>
-            {{ bi_person_square() }}
-          </span>
-          <p>Update your profile</p>
-          <small>A photo helps so we can spot you!</small>
-        </article>
-      </a>
-      <a class="step color-trial"
+      <a class="step color-summer-day-walk"
          href="{{ url_for('.events.events_calendar') }}">
         <article>
           <span class="step-title">
-            <h2>Step 3</h2>
+            <h2>Step 4</h2>
             {{ bi_calendar_heart() }}
           </span>
           <p>Try an event</p>
-          <small>As a trial member you can attend up to 4 events.</small>
+          <small>As a trial member, for 3 months you can attend up to 4 events.</small>
         </article>
       </a>
       <a class="step color-member" href="{{ url_for('.join') }}">
         <article>
           <span class="step-title">
-            <h2>Step 4</h2>
+            <h2>Step 5</h2>
             {{ bi_pencil_square() }}
           </span>
           <p>Join the club</p>
@@ -62,7 +72,7 @@
       </a>
     </div>
     <small>
-      Prospective members have a three month trial period, after which you will lose access to Discord and the website.
+      Trial members have a three month trial period, after which you will lose access to Discord and the website.
     </small>
   </section>
   <section>
