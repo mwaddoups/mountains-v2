@@ -14,7 +14,7 @@ from flask import (
 from requests.exceptions import ConnectionError
 from werkzeug.security import generate_password_hash
 
-from mountains.context import current_user, db_conn
+from mountains.context import current_user, db_conn, send_mail
 from mountains.discord import DiscordAPI
 from mountains.models.activity import Activity, activity_repo
 from mountains.models.events import attendees_repo, events_repo
@@ -96,6 +96,16 @@ def member(slug: str):
                             event_id=None,
                             action=f"started trial for {user.full_name}.",
                         )
+                    )
+
+                    send_mail(
+                        to=[current_user.email],
+                        subject="Trial Application Approved!",
+                        msg_markdown="\n\n".join([
+                            "# Trial Started",
+                            "Your application to join has been approved - thank you! You should now have full Discord access and be able to join events on the website."
+                            "Please reach out on Discord if you have any further questions",
+                        ]),
                     )
             elif (
                 is_coordinator := request.form.get(
