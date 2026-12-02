@@ -199,7 +199,7 @@ def routes(blueprint: Blueprint):
 
         # Then, build the private email
         send_mail(
-            to=["hello@clydemc.org", current_user.email],
+            to=["committee@clydemc.org", current_user.email],
             subject=f"Trial Application Submitted ({current_user.full_name})!",
             msg_markdown="\n\n".join([
                 "# New Trial Application",
