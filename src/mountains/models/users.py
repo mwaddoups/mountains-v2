@@ -188,8 +188,6 @@ class User:
             first_name=first_name,
             last_name=last_name,
             about=about,
-            # TODO: REMOVE THIS WHEN FULLY READY WITH MEMBERSHIP CHANGE
-            trial_start_date=datetime.date.today(),
         )
 
 
